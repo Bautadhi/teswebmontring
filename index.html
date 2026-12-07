@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring Pending TSM</title>
+  <link rel="stylesheet" href="styles.css?v=20261207_1735" />
+</head>
+<body data-view="DASHBOARD">
+<div id="appLayout" class="layout sidebar-collapsed">
+  <!-- LEFT SLIDER SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <div class="brand-wrap">
+        <div class="brand-mark">TSM</div>
+        <div class="brand-title">Monitoring Pending</div>
+      </div>
+      <button class="icon-btn" onclick="toggleSidebar()" title="Tutup Menu">✕</button>
+    </div>
+
+    <nav id="sidebarNav" class="sidebar-nav"></nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="openAuditModal()">
+        <span>⚙ Pengaturan &amp; Sistem</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-area">
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <button class="burger-btn" onclick="toggleSidebar()" title="Buka / Tutup Menu Kiri">☰</button>
+        <div>
+          <div id="pageTitle" class="page-title">Dashboard</div>
+          <div id="pageSub" class="page-sub">Ringkasan status pending TSM</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-soft" onclick="openSlaView()" title="Buka Menu Monitoring SLA">⏱ SLA</button>
+        <button class="status-chip" onclick="runAction('ToggleMonitoring1')" title="Klik untuk aktifkan / matikan auto-monitoring 30 detik">
+          <span id="lampDot" class="dot red"></span>
+          <span>Monitoring: <b id="lampLabel">OFF</b></span>
+        </button>
+        <button class="btn btn-primary" onclick="runAction('JABOTO')">Update Data</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD VIEW (EXCEL VISUAL REPLICA) -->
+      <section id="dashboardView" class="excel-dash">
+        <div class="dash-overlay">
+          <!-- TOP HEADER STRIP -->
+          <div class="dash-top-row">
+            <div class="top-box ctrl-box">
+              <div class="ctrl-grid">
+                <div class="ctrl-bulan-col">
+                  <div class="ctrl-lbl">BULAN</div>
+                  <select id="dashBulanSelect" class="ctrl-select" onchange="changeBulanFilter(this.value)">
+                    <option value="ALL">ALL</option>
+                  </select>
+                </div>
+                <div class="ctrl-lamps-col">
+                  <button class="led-btn" onclick="runAction('ToggleMonitoring1')" title="Klik untuk ON/OFF Auto-Monitoring 30 detik">
+                    <span id="lampDotLED" class="led red"></span>
+                  </button>
+                  <button class="led-btn" onclick="runAction('Toggle_Shutdown_Jam20')" title="Klik untuk ON/OFF Auto-Shutdown 19:00">
+                    <span id="shutdownDotLED" class="led red"></span>
+                  </button>
+                </div>
+                <div class="ctrl-btns-col">
+                  <button class="bevel-btn" onclick="openModal('modalInput')">INPUT DATA</button>
+                  <button class="bevel-btn" onclick="openDashMonthFilterModal()" title="Filter Data Dashboard Berdasarkan Bulan Case">FILTER</button>
+                  <button class="bevel-btn" onclick="runAction('JABOTO')" title="Update Data Dashboard">UPDATE</button>
+                </div>
+              </div>
+              <div id="dashD4" class="ctrl-stamp">-</div>
+            </div>
+
+            <div class="top-box pending-box" onclick="openTable('TOTAL CASE PENDING')" title="Klik untuk buka Total Case Pending">
+              <div class="pending-title">TOTAL PENDING</div>
+              <div id="dashG3" class="pending-val">-</div>
+              <div id="dashG4" class="pending-sub">-</div>
+            </div>
+
+            <div class="top-box chart-box">
+              <div class="chart-box-title">KATEGORI</div>
+              <div id="chartKategori" class="mini-vbars"></div>
+            </div>
+
+            <div class="top-box chart-box">
+              <div class="chart-box-title">LAYANAN</div>
+              <div id="chartLayanan" class="mini-vbars"></div>
+            </div>
+
+            <div class="top-box daily-box">
+              <div id="chartDaily" class="daily-wrap"></div>
+            </div>
+
+            <div class="top-box target-box">
+              <div id="dashW2" class="target-total">-</div>
+              <div id="dashW3" class="target-pct">-</div>
+              <div id="dashW4" class="target-sub">-</div>
+            </div>
+          </div>
+
+          <!-- MAIN 7 STATUS CARDS -->
+          <div class="main-7-row">
+            <button id="box_C7" class="main-stat-col" onclick="openTable('CASE NEW')">
+              <div class="main-stat-hdr">NEW</div>
+              <div class="main-stat-body">
+                <div id="tile_C7" class="bevel-3d"><span id="card_C7">0</span></div>
+              </div>
+            </button>
+            <button id="box_G7" class="main-stat-col" onclick="openTable('TTD')">
+              <div class="main-stat-hdr">TTD</div>
+              <div class="main-stat-body">
+                <div id="tile_G7" class="bevel-3d"><span id="card_G7">0</span></div>
+              </div>
+            </button>
+            <button id="box_J7" class="main-stat-col" onclick="openTable('FBB')">
+              <div class="main-stat-hdr">FBB</div>
+              <div class="main-stat-body">
+                <div id="tile_J7" class="bevel-3d"><span id="card_J7">0</span></div>
+              </div>
+            </button>
+            <button id="box_M7" class="main-stat-col" onclick="openTable('PENDING PROSES')">
+              <div class="main-stat-hdr">PROSES</div>
+              <div class="main-stat-body">
+                <div id="tile_M7" class="bevel-3d"><span id="card_M7">0</span></div>
+              </div>
+            </button>
+            <button id="box_P7" class="main-stat-col" onclick="openTable('CREATE SCL')">
+              <div class="main-stat-hdr">CREATE SCL</div>
+              <div class="main-stat-body">
+                <div id="tile_P7" class="bevel-3d"><span id="card_P7">0</span></div>
+              </div>
+            </button>
+            <button id="box_S7" class="main-stat-col" onclick="openTable('BELUM INVOICED')">
+              <div class="main-stat-hdr">BELUM INVOICED</div>
+              <div class="main-stat-body">
+                <div id="tile_S7" class="bevel-3d"><span id="card_S7">0</span></div>
+              </div>
+            </button>
+            <button id="box_V7" class="main-stat-col" onclick="openTable('WIP ACC PANEL')">
+              <div class="main-stat-hdr">PANEL PECAH</div>
+              <div class="main-stat-body">
+                <div id="tile_V7" class="bevel-3d"><span id="card_V7">0</span></div>
+              </div>
+            </button>
+          </div>
+
+          <!-- TTD STRIP -->
+          <div class="group-wrap">
+            <div class="group-lbl">TTD</div>
+            <div class="strip-bar cols-7">
+              <button class="pill-tile" onclick="openTable('PRINTED')"><span id="card_D11" class="pill-num">0</span><span id="lbl_D11" class="pill-lbl">PRINTED</span></button>
+              <button class="pill-tile" onclick="openTable('WIP')"><span id="card_G11" class="pill-num">0</span><span id="lbl_G11" class="pill-lbl">WIP</span></button>
+              <button class="pill-tile" onclick="openTable('WIP TECH')"><span id="card_J11" class="pill-num">0</span><span id="lbl_J11" class="pill-lbl">WIP TECH</span></button>
+              <button class="pill-tile" onclick="openTable('HANDED OVER')"><span id="card_M11" class="pill-num">0</span><span id="lbl_M11" class="pill-lbl">HANDED OVER</span></button>
+              <button class="pill-tile" onclick="openTable('WIP COMP')"><span id="card_P11" class="pill-num">0</span><span id="lbl_P11" class="pill-lbl">WIP COMP</span></button>
+              <button class="pill-tile" onclick="openTable('WIP TRADE IN')"><span id="card_S11" class="pill-num">0</span><span id="lbl_S11" class="pill-lbl">TRADE IN</span></button>
+              <button class="pill-tile" onclick="openTable('SAVED')"><span id="card_V11" class="pill-num">0</span><span id="lbl_V11" class="pill-lbl">SAVED</span></button>
+            </div>
+          </div>
+
+          <!-- LOWER AREA: LEFT STRIPS + RIGHT TECHNICIAN CHART -->
+          <div class="dash-lower">
+            <div class="dash-lower-left">
+              <div class="split-2">
+                <div class="group-wrap">
+                  <div class="group-lbl">RETUR</div>
+                  <div class="strip-bar cols-2">
+                    <button class="pill-tile" onclick="openTable('WIP NR')"><span id="card_D15" class="pill-num">0</span><span id="lbl_D15" class="pill-lbl">WIP NR</span></button>
+                    <button class="pill-tile" onclick="openTable('FBB NR')"><span id="card_G15" class="pill-num">0</span><span id="lbl_G15" class="pill-lbl">NR</span></button>
+                  </div>
+                </div>
+
+                <div class="group-wrap">
+                  <div class="group-lbl">KONSUMEN LANGSUNG</div>
+                  <div class="strip-bar cols-2">
+                    <button class="pill-tile" onclick="openTable('KL HARI INI')"><span id="card_M15" class="pill-num">0</span><span id="lbl_M15" class="pill-lbl">HARI INI</span></button>
+                    <button class="pill-tile" onclick="openTable('KL >2')"><span id="card_P15" class="pill-num">0</span><span id="lbl_P15" class="pill-lbl">&gt; 1 HARI</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="group-wrap narrow-3">
+                <div class="group-lbl">NEW</div>
+                <div class="strip-bar cols-3">
+                  <button class="pill-tile" onclick="openTable('TUNGGU JADWAL')"><span id="card_D19" class="pill-num">0</span><span id="lbl_D19" class="pill-lbl">TUNGGU</span></button>
+                  <button class="pill-tile" onclick="openTable('TELAT')"><span id="card_G19" class="pill-num">0</span><span id="lbl_G19" class="pill-lbl">TERLAMBAT</span></button>
+                  <button class="pill-tile" onclick="openTable('BELUM DI JADWALKAN')"><span id="card_J19" class="pill-num">0</span><span id="lbl_J19" class="pill-lbl">UNCONFIRMED</span></button>
+                </div>
+              </div>
+
+              <div class="group-wrap narrow-4">
+                <div class="group-lbl">FBB</div>
+                <div class="strip-bar cols-4">
+                  <button class="pill-tile" onclick="openTable('FBB TOKO')"><span id="card_D23" class="pill-num">0</span><span id="lbl_D23" class="pill-lbl">TOKO</span></button>
+                  <button class="pill-tile" onclick="openTable('FBB KL')"><span id="card_G23" class="pill-num">0</span><span id="lbl_G23" class="pill-lbl">KONSUMEN</span></button>
+                  <button class="pill-tile" onclick="openTable('FBB CALL')"><span id="card_J23" class="pill-num">0</span><span id="lbl_J23" class="pill-lbl">KUNJUNGAN</span></button>
+                  <button class="pill-tile" onclick="openTable('FBB LK')"><span id="card_M23" class="pill-num">0</span><span id="lbl_M23" class="pill-lbl">LUAR KOTA</span></button>
+                </div>
+              </div>
+
+              <div class="group-wrap">
+                <div class="group-lbl">TOKO</div>
+                <div class="strip-bar cols-5">
+                  <button class="pill-tile" onclick="openTable('KIRIM HARI INI')"><span id="card_D27" class="pill-num">0</span><span id="lbl_D27" class="pill-lbl">HARI INI</span></button>
+                  <button class="pill-tile" onclick="openTable('KIRIM BESOK')"><span id="card_G27" class="pill-num">0</span><span id="lbl_G27" class="pill-lbl">BESOK</span></button>
+                  <button class="pill-tile" onclick="openTable('KIRIM LUSA')"><span id="card_J27" class="pill-num">0</span><span id="lbl_J27" class="pill-lbl">LUSA</span></button>
+                  <button class="pill-tile" onclick="openTable('NEXT DAY')"><span id="card_M27" class="pill-num">0</span><span id="lbl_M27" class="pill-lbl">NEXT DAY</span></button>
+                  <button class="pill-tile" onclick="openTable('>3 HARI')"><span id="card_P27" class="pill-num">0</span><span id="lbl_P27" class="pill-lbl">&gt; 3 HARI</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-lower-right">
+              <div id="chartTeknisi" class="tech-chart-wrap"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DIRECT CLEAN TABLE VIEW -->
+      <section id="tableView" class="table-card" style="display:none;">
+        <div class="table-bar no-print">
+          <div class="bar-group">
+            <button class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
+            <button class="btn btn-soft btn-sm" onclick="switchToDashboard()">Dashboard</button>
+            <input id="tableSearch" class="search-input" type="text" placeholder="Cari data..." oninput="onTableSearch()" />
+            <div id="tableActionBtns" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="bar-group">
+            <select id="pageSizeSel" class="select-sm" onchange="changePageSize(this.value)">
+              <option value="25">25 baris</option>
+              <option value="50" selected>50 baris</option>
+              <option value="100">100 baris</option>
+              <option value="200">200 baris</option>
+            </select>
+            <button class="btn btn-sm" onclick="exportActiveXlsx()">Export Excel</button>
+            <button class="btn btn-sm" onclick="window.print()">Cetak</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table id="dataTable" class="clean-table"></table>
+        </div>
+
+        <div class="table-foot no-print">
+          <div id="tableSummary">0 data</div>
+          <div class="bar-group">
+            <button id="btnPrevPage" class="btn btn-sm" onclick="prevTablePage()">‹ Sebelumnya</button>
+            <span id="tablePageInfo">1 / 1</span>
+            <button id="btnNextPage" class="btn btn-sm" onclick="nextTablePage()">Berikutnya ›</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FORM / SURAT PRINTABLE VIEW -->
+      <section id="suratView" class="surat-card" style="display:none;">
+        <div class="table-bar no-print">
+          <div class="bar-group">
+            <button class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
+            <button class="btn btn-soft btn-sm" onclick="switchToDashboard()">Dashboard</button>
+            <div id="suratActionBtns" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="bar-group">
+            <button class="btn btn-sm" onclick="loadSuratData()">↻ Refresh Form</button>
+            <button class="btn btn-sm" onclick="exportActiveXlsx()">Export Excel</button>
+            <button class="btn btn-primary btn-sm" onclick="printSuratSheet()">🖨 Cetak / PDF</button>
+          </div>
+        </div>
+        <div class="surat-scroll">
+          <div id="suratPaper" class="surat-paper"></div>
+        </div>
+      </section>
+
+      <!-- MENU BARU: MONITORING SLA -->
+      <section id="slaView" class="sla-card" style="display:none;">
+        <div class="table-bar no-print">
+          <div class="bar-group">
+            <button class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
+            <button class="btn btn-soft btn-sm" onclick="switchToDashboard()">Dashboard</button>
+            <label for="slaMonthSel" style="font-size:12px;font-weight:700;color:var(--muted);">Bulan:</label>
+            <select id="slaMonthSel" class="select-sm" onchange="onSlaFilterChange()">
+              <option value="ALL">Semua Bulan Case</option>
+            </select>
+          </div>
+          <div class="bar-group">
+            <button class="btn btn-soft btn-sm" onclick="openLiburnasModal()">📅 Tanggal Merah</button>
+            <button class="btn btn-sm" onclick="exportSlaXlsx()">Export Excel SLA</button>
+            <button class="btn btn-sm" onclick="window.print()">Cetak</button>
+          </div>
+        </div>
+
+        <div class="sla-scroll">
+          <div id="slaOverallBar" class="sla-overall-bar">Memuat data SLA...</div>
+          <div id="slaServiceCards" class="sla-kpi-grid"></div>
+
+          <div class="sla-charts-grid">
+            <div class="sla-chart-card">
+              <div class="sla-card-hdr">Grafik Capaian SLA per Jenis Layanan (%) <span style="font-weight:400;color:var(--muted);font-size:11px;">(klik batang untuk detail)</span></div>
+              <div id="slaChartService" class="sla-chart-body"></div>
+            </div>
+            <div class="sla-chart-card">
+              <div class="sla-card-hdr">Grafik SLA per Teknisi (Met vs Over) <span style="font-weight:400;color:var(--muted);font-size:11px;">(klik batang untuk detail)</span></div>
+              <div id="slaChartTech" class="sla-chart-body"></div>
+            </div>
+            <div class="sla-chart-card">
+              <div class="sla-card-hdr">Tren Capaian SLA Bulanan (%) <span style="font-weight:400;color:var(--muted);font-size:11px;">(klik batang untuk detail)</span></div>
+              <div id="slaChartMonthly" class="sla-chart-body"></div>
+            </div>
+          </div>
+
+          <div class="sla-section-card">
+            <div class="sla-card-hdr">Rekap SLA per Teknisi <span style="font-weight:400;color:var(--muted);font-size:11px;">(klik baris untuk detail Masuk &amp; Tidak Masuk SLA)</span></div>
+            <div style="overflow-x:auto;">
+              <table id="slaTechTable" class="clean-table sla-mini-tbl"></table>
+            </div>
+          </div>
+
+          <div class="sla-section-card">
+            <div class="sla-card-hdr">Tabel Detail Case SLA <span style="font-weight:400;color:var(--muted);font-size:11px;">(Tgl Case → Tgl Invoiced / Serah Terima / Beres • klik baris untuk detail)</span></div>
+            <div style="overflow-x:auto;">
+              <table id="slaDetailTable" class="clean-table"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: INPUT DATA (UserForm1: PILIH LOKASI INPUT DATA) -->
+<div id="modalInput" class="modal-backdrop">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <span>PILIH LOKASI INPUT DATA !</span>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModal('modalInput')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="uf-grid" style="grid-template-columns:repeat(2,1fr);">
+        <button class="uf-btn uf-primary" onclick="triggerAsa1Upload()">INPUT DATA ASA1 &amp; ASA11</button>
+        <button class="uf-btn uf-primary" onclick="toggleAsr10Picker()">INPUT DATA ASR10 PENDING &amp; BERES</button>
+      </div>
+
+      <input id="fileAsa1Input" type="file" accept=".xls,.xlsx" style="display:none" onchange="onAsa1FilePicked(this)" />
+      <input id="fileAsa11Input" type="file" accept=".xls,.xlsx" style="display:none" onchange="onAsa11FilePicked(this)" />
+
+      <!-- Sub-panel paket ASA1 + ASA11 (langkah 2 pilih ASA11 setelah ASA1 dipilih) -->
+      <div id="asa1PairPanel" style="display:none;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Input Sepaket ASA1 &amp; ASA11</div>
+        <div id="asa1SelectedName" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Langkah 2/2: Lanjut pilih file ASA11...</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-sm" onclick="cancelAsa1Pair()">Batal</button>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('fileAsa11Input').click()">Pilih File ASA11</button>
+        </div>
+      </div>
+
+      <!-- Sub-panel untuk pilih 2 CSV ASR10 (BERES & PENDING) -->
+      <div id="asr10PickerPanel" style="display:none;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">Pilih CSV ASR10 PENDING &amp; BERES</div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="form-field"><label>CSV ASR10 PENDING</label><input id="asr10PendingFile" type="file" accept=".csv" /></div>
+          <div class="form-field"><label>CSV ASR10 BERES</label><input id="asr10BeresFile" type="file" accept=".csv" /></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-sm" onclick="toggleAsr10Picker(false)">Batal</button>
+          <button class="btn btn-primary btn-sm" onclick="uploadAsr10Files()">Proses ASR10</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: OUTPUT & OUTPUT TEKNISI (UserForm10) -->
+<div id="modalOutput" class="modal-backdrop">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <span>OUTPUT TEKNISI &amp; LAPORAN WHATSAPP</span>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModal('modalOutput')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="tab-btn active" onclick="switchOutputTab('wa', this)">Kirim Laporan WA &amp; Sync</button>
+        <button class="tab-btn" onclick="switchOutputTab('teknisi', this)">OUTPUT TEKNISI (Form)</button>
+      </div>
+
+      <div id="outTabWa">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-soft);padding:10px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;">
+          <div>Mode Pengiriman: <b id="waModeBadge">Preview (Aman)</b></div>
+          <label style="font-size:12.5px;cursor:pointer;">
+            <input id="chkWaDryRun" type="checkbox" checked onchange="toggleWaDryRun(this.checked)" />
+            Mode Preview (tidak langsung kirim)
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Jenis Laporan</label>
+            <select id="waReportSelect">
+              <option value="CREATE_SCL">Create SCL</option>
+              <option value="BELUM_INVOICED">Belum Invoiced</option>
+              <option value="PRINTED">Printed</option>
+              <option value="WIP">WIP</option>
+              <option value="WIP_COMP">WIP Comp</option>
+              <option value="WIP_TECH">WIP Tech</option>
+              <option value="SAVED">Saved</option>
+              <option value="HANDED_OVER">Handed Over</option>
+              <option value="TELAT">Terlambat Kunjungan</option>
+              <option value="BELUM_KONFIRMASI">Belum Dijadwalkan</option>
+              <option value="FBB_LK">FBB Luar Kota</option>
+              <option value="FBB_CALL">FBB Kunjungan</option>
+              <option value="CASE_NEW">Case New</option>
+              <option value="TAGIHAN_TEKNISI">Tagihan Teknisi</option>
+            </select>
+          </div>
+          <div class="form-field" style="display:flex;align-items:flex-end;gap:8px;">
+            <button class="btn" onclick="previewWA()">Lihat Preview</button>
+            <button class="btn btn-primary" onclick="sendPreviewedWA()">Kirim Pesan</button>
+          </div>
+        </div>
+
+        <div id="waPreviewBox" style="background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;font-family:Consolas,monospace;font-size:12px;max-height:220px;overflow:auto;white-space:pre-wrap;margin-bottom:14px;">Pilih laporan lalu klik "Lihat Preview"...</div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="runAction('TSN')">Jalankan TSN.py</button>
+          <button class="btn btn-sm" onclick="runAction('KOG')">Jalankan KOG.py</button>
+        </div>
+      </div>
+
+      <div id="outTabTeknisi" style="display:none;">
+        <div class="uf-frame" style="margin-bottom:10px;">
+          <div class="uf-frame-title">OUTPUT TEKNISI HARIAN (DASH FIN)</div>
+          <div class="uf-right-list" style="height:175px;">
+            <table class="mini-table" id="tblOutputTeknisi"><tbody></tbody></table>
+          </div>
+        </div>
+
+        <div class="uf-frame" style="margin-bottom:10px;">
+          <div class="uf-frame-title">RINGKASAN OUTPUT PER TEKNISI</div>
+          <div class="uf-right-list" style="height:110px;">
+            <table class="mini-table" id="tblOutputSummary"><tbody></tbody></table>
+          </div>
+        </div>
+
+        <div class="uf-frame">
+          <div class="uf-frame-title">AKSI</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="copyOutputTeknisi('fin')">SALIN FIN</button>
+            <button class="btn btn-sm" onclick="closeModal('modalOutput'); openTable('DASH FIN')">OPEN</button>
+            <button class="btn btn-sm" onclick="copyOutputTeknisi('link')">LINK FIN</button>
+            <button class="btn btn-sm" onclick="copyOutputTeknisi('all')">SALIN DATA</button>
+            <button class="btn btn-sm btn-primary" onclick="loadOutputTeknisi(true)">REFRESH</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DATA SERVICE / MASTER DAFTAR (UserForm6 — Frame2 Input Kiri, Frame1 Pencarian Kanan) -->
+<div id="modalDaftar" class="modal-backdrop">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-header">
+      <span>DATA SERVICE</span>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModal('modalDaftar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="uf-daf-split">
+        <div class="uf-frame">
+          <div class="uf-frame-title">INPUT DATA</div>
+          <div class="uf-left-col" style="gap:8px;">
+            <div class="form-field"><label>NAMA</label><input id="dafNama" type="text" /></div>
+            <div class="form-field"><label>KETERANGAN</label><input id="dafKet" type="text" /></div>
+            <div class="form-field"><label>KATEGORI</label><input id="dafKat" type="text" /></div>
+            <button class="btn btn-primary btn-sm" onclick="addDaftar()" style="margin-top:6px;">SUBMIT</button>
+            <button class="btn btn-sm" onclick="editSelectedDaftar()">EDIT</button>
+            <button class="btn btn-sm" onclick="delSelectedDaftar()">HAPUS</button>
+          </div>
+        </div>
+        <div class="uf-frame">
+          <div class="uf-frame-title">DAFTAR MASTER SERVICE</div>
+          <input id="dafSearch" type="text" class="search-input" placeholder="Cari nama / keterangan..." style="width:100%;margin-bottom:8px;" oninput="renderDaftarRows()" />
+          <div class="uf-right-list tall" style="height:255px;">
+            <table class="mini-table" id="tblDaftar"><thead><tr><th>Nama</th><th>Keterangan</th><th>Kategori</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOTA DJARUM / KWITANSI (UF_KWITANSI — Form Kiri, LSTDATA2 Kanan) -->
+<div id="modalKwitansi" class="modal-backdrop">
+  <div class="modal modal-lg" style="max-width:860px;">
+    <div class="modal-header">
+      <span>NOTA DJARUM</span>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModal('modalKwitansi')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="uf-frame">
+        <div class="uf-kw-split">
+          <div class="uf-left-col" style="gap:7px;">
+            <div class="form-field"><label>NO INVOICE</label><input id="kwInvoice" type="text" /></div>
+            <div class="form-field"><label>NAMA</label><input id="kwNama" type="text" /></div>
+            <div class="form-field"><label>KATEGORI</label><select id="kwJenis"><option value="PART">PART</option><option value="JASA">JASA</option></select></div>
+            <div class="form-field"><label>KETERANGAN</label><input id="kwUraian" type="text" /></div>
+            <div class="form-field"><label>NOMINAL (Rp)</label><input id="kwBiaya" type="number" /></div>
+            <div class="uf-act-pair" style="margin-top:4px;">
+              <button class="btn btn-primary btn-sm" onclick="kwSubmitNew()">SUBMIT</button>
+              <button class="btn btn-sm" onclick="kwEditSelected()">EDIT</button>
+            </div>
+            <div class="uf-act-pair">
+              <button class="btn btn-sm" onclick="kwOpenPrint()">CETAK</button>
+              <button class="btn btn-sm" onclick="kwDelSelected()">HAPUS</button>
+            </div>
+          </div>
+          <div class="uf-right-list" style="height:295px;">
+            <table class="mini-table" id="tblKwitansi"><thead><tr><th>Baris</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PENGATURAN & SISTEM -->
+<div id="modalAudit" class="modal-backdrop">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span>Pengaturan &amp; Log Sistem</span>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModal('modalAudit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-sm" onclick="runAction('Toggle_Shutdown_Jam20')">Auto-Shutdown 19:00: <b id="shutdownLabel">OFF</b></button>
+        <button class="btn btn-sm" onclick="runAction('SaveSnapshot')">Simpan Snapshot</button>
+        <button class="btn btn-sm" onclick="runAction('ReloadXLSM')">Reload dari .XLSM</button>
+        <span id="healthSummaryText" style="font-size:12px;color:var(--muted);margin-left:auto;"></span>
+      </div>
+
+      <div style="font-weight:700;margin-bottom:8px;">Path Folder &amp; File Lokal</div>
+      <div class="form-grid" id="cfgPathsGrid"></div>
+      <button class="btn btn-primary btn-sm" onclick="savePathsConfig()" style="margin-bottom:14px;">Simpan Path</button>
+
+      <div class="two-col">
+        <div>
+          <div style="font-weight:700;margin-bottom:6px;">Log Aktivitas Terbaru</div>
+          <div style="max-height:200px;overflow:auto;">
+            <table class="mini-table" id="tblLogs"><thead><tr><th>Waktu</th><th>Sumber</th><th>Pesan</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:6px;">Daftar Lengkap Tabel (<span id="totalSheetCount">150</span>)</div>
+          <input id="allSheetsFilter" type="text" placeholder="Cari tabel..." style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;" oninput="renderAllSheetsList()" />
+          <div id="allSheetsList" style="max-height:165px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BREAKDOWN GRAFIK SLA (MASUK vs TIDAK MASUK SLA) -->
+<div id="modalSlaBreakdown" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalSlaBreakdown')">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalSlaBreakdown')">← Kembali</button>
+        <span id="slaBreakTitle">Detail Grafik SLA</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalSlaBreakdown')">✕</button>
+    </div>
+    <div id="slaBreakBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: DETAIL CASE SLA -->
+<div id="modalSlaDetail" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalSlaDetail')">
+  <div class="modal modal-lg" style="max-width:620px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalSlaDetail')">← Kembali</button>
+        <span id="slaModalTitle">Detail Case SLA</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalSlaDetail')">✕</button>
+    </div>
+    <div id="slaModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: INPUT TANGGAL MERAH (LIBUR NASIONAL SLA) -->
+<div id="modalLiburnas" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalLiburnas')">
+  <div class="modal modal-lg" style="max-width:680px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalLiburnas')">← Kembali</button>
+        <span>📅 Input Tanggal Merah (Libur Nasional SLA)</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalLiburnas')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:10px 12px;font-size:12px;color:#115e59;margin-bottom:12px;">
+        <b>Ketentuan Libur SLA:</b> Hari <b>Minggu</b> otomatis dianggap libur pada perhitungan Hari Kerja SLA. Tambahkan tanggal merah / cuti bersama nasional selain hari Minggu di bawah ini.
+      </div>
+      <div class="uf-frame" style="margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:160px 1fr auto;gap:8px;align-items:end;">
+          <div class="form-field">
+            <label>Tanggal Merah</label>
+            <input id="libDateInp" type="date" oninput="onLibDateInput()" />
+          </div>
+          <div class="form-field">
+            <label>Keterangan Libur</label>
+            <input id="libKetInp" type="text" value="L" placeholder="Mis: Tahun Baru / Cuti Bersama" />
+          </div>
+          <button id="btnAddLibur" class="btn btn-primary btn-sm" onclick="submitLiburnas()" style="height:34px;">+ Tambah</button>
+        </div>
+        <div id="libSundayWarn" style="display:none;margin-top:6px;font-size:11.5px;font-weight:700;color:#b91c1c;">
+          Hari Minggu otomatis libur — silakan pilih tanggal selain hari Minggu.
+        </div>
+        <div id="libStatusMsg" style="display:none;margin-top:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:6px;"></div>
+      </div>
+      <div class="uf-frame">
+        <div class="uf-frame-title">Daftar Tanggal Merah Aktif (Mulai 2025)</div>
+        <div class="uf-right-list" style="height:260px;">
+          <table class="mini-table" id="tblLiburnasList">
+            <thead><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th style="width:70px;text-align:center;">Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FILTER BULAN CASE DASHBOARD -->
+<div id="modalDashMonthFilter" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalDashMonthFilter')">
+  <div class="modal modal-lg" style="max-width:560px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalDashMonthFilter')">← Kembali</button>
+        <span>Filter Bulan Case Dashboard</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalDashMonthFilter')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Pilih bulan case di bawah ini untuk menampilkan data <b>Dashboard</b> sesuai bulan yang dipilih:
+      </div>
+      <div id="dashMonthFilterCards" class="dash-mon-grid"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--muted);">Filter aktif: <b id="dashMonthActiveLbl">ALL</b></div>
+        <button class="btn btn-sm" onclick="selectDashMonthFromModal('ALL')">Tampilkan Semua (ALL)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PROGRESS -->
+<div id="modalProgress" class="modal-backdrop">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header"><span>Memproses Data...</span></div>
+    <div class="modal-body">
+      <div id="progMsg" style="font-weight:600;">Mohon Tunggu...</div>
+      <div class="progress-wrap"><div id="progFill" class="progress-fill"></div></div>
+      <div id="progPct" style="text-align:right;font-size:12px;color:var(--muted);">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING COLUMN SORT & FILTER POPOVER -->
+<div id="colMenuPopover" class="col-popover" style="display:none;" onclick="event.stopPropagation()"></div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js?v=20261207_1735"></script>
+</body>
+</html>
